@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type {
-  CardType,
   Currency,
   PaymentFormErrors,
   PaymentFormValues,
@@ -9,8 +8,8 @@ import type {
 import {
   detectCardType,
   formatCardNumber,
-  formatCvvInput,
-  formatExpiryInput,
+  formatCvv,
+  formatExpiry,
 } from '../utils/cardUtils';
 import { isFormValid, validateField } from '../utils/validation';
 
@@ -24,56 +23,43 @@ const INITIAL_VALUES: PaymentFormValues = {
 };
 
 /**
- * Manages local form state, auto-formatting, and per-field real-time/blur validation.
+ * Holds form field values in local state and validates each field as the user types or blurs.
  */
 export function usePaymentForm() {
   const [values, setValues] = useState<PaymentFormValues>(INITIAL_VALUES);
   const [touched, setTouched] = useState<TouchedFields>({});
 
-  const cardType: CardType = detectCardType(values.cardNumber);
-  const formValid = isFormValid(values);
+  const cardType = detectCardType(values.cardNumber);
+  const isValid = isFormValid(values);
 
-  // Only show errors for fields the user has interacted with (typed in or blurred)
-  const visibleErrors: PaymentFormErrors = {};
+  const errors: PaymentFormErrors = {};
   (Object.keys(values) as Array<keyof PaymentFormValues>).forEach((field) => {
     if (touched[field]) {
       const error = validateField(field, values);
-      if (error) {
-        visibleErrors[field] = error;
-      }
+      if (error) errors[field] = error;
     }
   });
 
   function updateField(field: keyof PaymentFormValues, rawValue: string) {
     setValues((prev) => {
       let nextValue = rawValue;
-
-      if (field === 'cardNumber') {
-        nextValue = formatCardNumber(rawValue);
-      } else if (field === 'expiry') {
-        nextValue = formatExpiryInput(rawValue);
-      } else if (field === 'cvv') {
-        nextValue = formatCvvInput(rawValue, detectCardType(prev.cardNumber));
+      if (field === 'cardNumber') nextValue = formatCardNumber(rawValue);
+      if (field === 'expiry') nextValue = formatExpiry(rawValue);
+      if (field === 'cvv') {
+        nextValue = formatCvv(rawValue, detectCardType(prev.cardNumber));
       }
 
-      const nextValues: PaymentFormValues = {
-        ...prev,
-        [field]: nextValue,
-      };
-
-      // If card brand changed (e.g. to Amex), trim CVV if needed
+      const next = { ...prev, [field]: nextValue };
       if (field === 'cardNumber') {
-        const nextCardType = detectCardType(nextValue);
-        nextValues.cvv = formatCvvInput(prev.cvv, nextCardType);
+        next.cvv = formatCvv(prev.cvv, detectCardType(nextValue));
       }
-
-      return nextValues;
+      return next;
     });
 
     setTouched((prev) => (prev[field] ? prev : { ...prev, [field]: true }));
   }
 
-  function handleCurrencyChange(currency: Currency) {
+  function setCurrency(currency: Currency) {
     setValues((prev) => ({ ...prev, currency }));
   }
 
@@ -89,10 +75,10 @@ export function usePaymentForm() {
   return {
     values,
     cardType,
-    errors: visibleErrors,
-    isValid: formValid,
+    errors,
+    isValid,
     updateField,
-    handleCurrencyChange,
+    setCurrency,
     handleBlur,
     resetForm,
   };

@@ -1,49 +1,47 @@
-# SecurePay — React.js Payment Gateway UI
+# React Payment Gateway UI
 
-A modular, accessible React + TypeScript Payment Gateway UI built without third-party payment SDKs. It simulates real-world payment flows including real-time field validation, live card previews, a probabilistic mock gateway with `AbortController` timeouts, idempotent retries, and persistent transaction history.
+A clean, minimal Payment Gateway UI built with React, TypeScript, and Zustand (no third-party payment SDKs).
 
-## Setup & Run Locally
+## Setup & Run
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start the development server
 npm run dev
+```
 
-# 3. Build for production
+Build for production:
+
+```bash
 npm run build
 ```
 
-## Features Implemented
+## Features
 
-- **Real-Time Payment Form Validation**: Validates cardholder name, card number, expiry (`MM/YY`), CVV, and amount per field as the user types or blurs. The submit button stays disabled until every field is valid.
-- **Card Auto-Formatting & Detection**: Formats card numbers every 4 digits (`4242 4242 4242 4242`), detects **Visa**, **Mastercard**, and **Amex** from leading digits, enforces 4-digit CVV for Amex (3 digits otherwise), rejects past expiry dates, and supports `INR` and `USD`.
-- **Live Card Preview**: Updates card number, cardholder name, expiry date, brand badge, and amount in real time.
-- **Full Payment Lifecycle**: Handles `Idle`, `Processing` (~2s), `Success`, `Failed`, and `Timeout` states with distinct result screens and focus management across transitions.
-- **Mock Gateway & 6s Timeout**: `src/services/mockGateway.ts` simulates ~60% success (2s), ~25% failure with a reason string (2s), and ~15% delayed response (8s). The frontend cancels slow requests after **6 seconds** using `AbortController` and handles API failures separately from network/timeout errors.
-- **Idempotent Retries (Max 3 Attempts)**: Generates a UUID via `crypto.randomUUID()` before attempt 1 and reuses it on retries so `TransactionHistory` updates the existing entry rather than duplicating records. Disables retries after 3 failed attempts.
-- **Persistent Transaction History**: Stores transactions in `localStorage` (with only last 4 card digits, never CVV or full PAN) and opens a detail modal when any past transaction is clicked.
-- **Accessibility & Responsiveness**: Works on mobile (`375px`) and desktop (`1280px`), uses visible `<label>` elements, links errors with `aria-describedby`, and manages keyboard focus on state changes and modal interactions.
+- **Real-time Form Validation**: Validates cardholder name, card number, expiry (`MM/YY`), CVV, and amount per field as you type or blur. Submit stays disabled until valid.
+- **Card Auto-Formatting & Detection**: Formats card numbers every 4 digits, detects Visa / Mastercard / Amex badges, rejects past expiry dates, enforces 4-digit CVV for Amex (3 digits otherwise), and supports `INR` and `USD`.
+- **Live Card Preview**: Shows card number, cardholder name, expiry date, and brand badge as you type.
+- **Payment Lifecycle & Mock Gateway**: `src/services/mockGateway.ts` returns ~60% Success (2s), ~25% Failed with reason (2s), or ~15% slow response (8s). Frontend aborts at **6 seconds** via `AbortController`.
+- **Idempotent Retries (Max 3)**: Generates a `crypto.randomUUID()` before attempt 1 and reuses it on retries so history never duplicates. Disables retry after 3 failed attempts.
+- **Persistent Transaction History**: Saves transactions in `localStorage` (storing only last 4 card digits) and shows full details when you click any item.
+- **Accessibility**: Visible `<label>` elements, `aria-describedby` error links, focus management on state transitions, and responsive layout (`375px` mobile and `1280px` desktop).
 
 ## Folder Structure
 
 ```text
 src/
-  components/   # UI components (CardInput, CardPreview, PaymentForm, StatusScreen, TransactionHistory, TransactionDetailModal)
-  hooks/        # Custom hooks (usePaymentForm, usePaymentFlow)
-  services/     # Mock gateway (mockGateway.ts) and localStorage wrapper (storage.ts)
-  store/        # Global Zustand store (usePaymentStore.ts)
-  types/        # TypeScript interfaces and union types (payment.ts)
-  utils/        # Pure helpers for card formatting, validation, and currency/date formatting
+  components/   # CardInput, CardPreview, PaymentForm, StatusScreen, TransactionHistory
+  hooks/        # usePaymentForm, usePaymentFlow
+  services/     # mockGateway.ts, storage.ts
+  store/        # usePaymentStore.ts (Zustand)
+  types/        # payment.ts
+  utils/        # cardUtils.ts, validation.ts, formatters.ts
 ```
 
 ## Why Zustand?
 
-Zustand was chosen over Redux Toolkit because the global state is focused on a single cohesive domain (payment lifecycle status, active transaction metadata, retry count, and persisted transaction history). Zustand provides a minimal, readable store without action-type boilerplate or wrapper `<Provider>` components, while keeping form input state cleanly isolated in local `useState` via `usePaymentForm`.
+Zustand keeps global state (payment status, retry count, transaction history) in one small file without Redux boilerplate, while form input values stay in local `useState` inside `usePaymentForm`.
 
-## Assumptions Made
+## Assumptions
 
-- **Card Validation**: Card numbers validate numeric format and expected digit length (15 digits for Amex, 16 digits for Visa/Mastercard/other) rather than strict Luhn checksums so standard test numbers like `4242 4242 4242 4242` or arbitrary 16-digit test inputs work smoothly.
-- **Security Hygiene**: Only the last 4 card digits and brand are stored in `localStorage` transaction history; CVV and full card numbers are never persisted.
-- **Interrupted Sessions**: If the browser is refreshed while a transaction is still marked `processing` in `localStorage`, it is safely marked `failed` on reload.
+- Card numbers validate digit count (15 for Amex, 16 otherwise) without strict Luhn checks so standard test cards like `4242 4242 4242 4242` work easily.
+- Only last 4 digits and brand are persisted to `localStorage`; CVV and full card numbers are never stored.

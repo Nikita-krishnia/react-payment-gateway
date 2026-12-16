@@ -1,52 +1,29 @@
-import type { CardType, Currency } from '../types/payment';
+import type { CardType } from '../types/payment';
 import {
   getCardBrandLabel,
-  getExpectedCardLength,
-  stripNonDigits,
+  getCardLength,
+  onlyDigits,
 } from '../utils/cardUtils';
-import { formatCurrency } from '../utils/formatters';
 
 interface CardPreviewProps {
   cardholderName: string;
   cardNumber: string;
   expiry: string;
   cardType: CardType;
-  amount: string;
-  currency: Currency;
 }
 
 /**
- * Pads remaining card digits with bullets and groups every 4 characters.
- */
-function buildPreviewCardNumber(rawCardNumber: string, cardType: CardType): string {
-  const digits = stripNonDigits(rawCardNumber);
-  const totalDigits = getExpectedCardLength(cardType);
-  const padded = digits.padEnd(totalDigits, '•');
-  return padded.replace(/(.{4})(?=.)/g, '$1 ');
-}
-
-/**
- * Live credit/debit card preview that mirrors the payment form inputs.
+ * Live card preview showing card brand, formatted number, cardholder name, and expiry.
  */
 export function CardPreview({
   cardholderName,
   cardNumber,
   expiry,
   cardType,
-  amount,
-  currency,
 }: CardPreviewProps) {
-  const displayNumber = buildPreviewCardNumber(cardNumber, cardType);
-  const displayName = cardholderName.trim()
-    ? cardholderName.trim().toUpperCase()
-    : 'CARDHOLDER NAME';
-  const displayExpiry = expiry.trim() || 'MM/YY';
-
-  const parsedAmount = Number(amount);
-  const displayAmount =
-    amount.trim() && Number.isFinite(parsedAmount) && parsedAmount > 0
-      ? formatCurrency(parsedAmount, currency)
-      : null;
+  const digits = onlyDigits(cardNumber);
+  const padded = digits.padEnd(getCardLength(cardType), '•');
+  const displayNumber = padded.replace(/(.{4})(?=.)/g, '$1 ');
 
   return (
     <section
@@ -54,36 +31,25 @@ export function CardPreview({
       aria-label="Live card preview"
     >
       <div className="card-preview-top">
-        <div className="card-chip" aria-hidden="true" />
-        <span className={`brand-badge brand-${cardType}`}>
-          {getCardBrandLabel(cardType)}
-        </span>
+        <span className="card-chip" aria-hidden="true" />
+        <span className="brand-badge">{getCardBrandLabel(cardType)}</span>
       </div>
 
-      <div className="card-preview-number" aria-label="Card number preview">
-        {displayNumber}
-      </div>
+      <p className="card-preview-number">{displayNumber}</p>
 
       <div className="card-preview-bottom">
-        <div className="card-preview-meta">
+        <div>
           <span className="card-meta-label">Cardholder</span>
-          <span className="card-meta-value card-holder-preview">
-            {displayName}
-          </span>
+          <p className="card-meta-value">
+            {cardholderName.trim().toUpperCase() || 'CARDHOLDER NAME'}
+          </p>
         </div>
 
-        <div className="card-preview-meta card-preview-expiry">
+        <div className="card-preview-expiry">
           <span className="card-meta-label">Expires</span>
-          <span className="card-meta-value">{displayExpiry}</span>
+          <p className="card-meta-value">{expiry.trim() || 'MM/YY'}</p>
         </div>
       </div>
-
-      {displayAmount && (
-        <div className="card-preview-amount">
-          <span>Paying</span>
-          <strong>{displayAmount}</strong>
-        </div>
-      )}
     </section>
   );
 }

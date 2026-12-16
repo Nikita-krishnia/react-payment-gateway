@@ -1,83 +1,114 @@
+import { useRef, useState } from 'react';
 import type { Transaction } from '../types/payment';
-import {
-  formatCurrency,
-  formatTimestamp,
-  shortenTransactionId,
-} from '../utils/formatters';
+import { getCardBrandLabel } from '../utils/cardUtils';
+import { formatCurrency, formatTimestamp } from '../utils/formatters';
 
 interface TransactionHistoryProps {
   transactions: Transaction[];
-  onSelectTransaction: (id: string, triggerElement: HTMLButtonElement) => void;
-  onClearHistory: () => void;
 }
 
-const STATUS_LABELS: Record<Transaction['status'], string> = {
-  processing: 'Processing',
-  success: 'Success',
-  failed: 'Failed',
-  timeout: 'Timeout',
-};
-
 /**
- * Displays persistent transaction history from localStorage.
- * Clicking any row opens its full details.
+ * Displays persisted transaction history and an inline details panel on click.
  */
-export function TransactionHistory({
-  transactions,
-  onSelectTransaction,
-  onClearHistory,
-}: TransactionHistoryProps) {
+export function TransactionHistory({ transactions }: TransactionHistoryProps) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const detailRef = useRef<HTMLDivElement | null>(null);
+
+  const selectedTx = transactions.find((tx) => tx.id === selectedId) ?? null;
+
+  function handleSelect(id: string) {
+    setSelectedId(id);
+    window.requestAnimationFrame(() => detailRef.current?.focus());
+  }
+
   return (
     <aside className="history-panel" aria-label="Transaction history">
       <div className="history-header">
-        <div className="history-title-group">
-          <h2 className="section-heading">Transaction History</h2>
-          <span className="history-count">{transactions.length}</span>
-        </div>
-
-        {transactions.length > 0 && (
-          <button
-            type="button"
-            className="btn-link"
-            onClick={onClearHistory}
-          >
-            Clear
-          </button>
-        )}
+        <h2>Transaction History</h2>
+        <span className="count-badge">{transactions.length}</span>
       </div>
 
-      {transactions.length === 0 ? (
-        <div className="history-empty">
-          <p>No transactions yet.</p>
-          <span>Submitted payments will appear here and persist on reload.</span>
+      {selectedTx && (
+        <div
+          ref={detailRef}
+          tabIndex={-1}
+          className="tx-detail-box"
+          aria-label="Selected transaction details"
+        >
+          <div className="tx-detail-header">
+            <h3>Transaction Details</h3>
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => setSelectedId(null)}
+            >
+              Close
+            </button>
+          </div>
+          <dl className="detail-list">
+            <div>
+              <dt>ID</dt>
+              <dd className="mono">{selectedTx.id}</dd>
+            </div>
+            <div>
+              <dt>Amount</dt>
+              <dd>{formatCurrency(selectedTx.amount, selectedTx.currency)}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{selectedTx.status.toUpperCase()}</dd>
+            </div>
+            <div>
+              <dt>Cardholder</dt>
+              <dd>{selectedTx.cardholderName}</dd>
+            </div>
+            <div>
+              <dt>Card</dt>
+              <dd>
+                {getCardBrandLabel(selectedTx.cardType)} ••••{' '}
+                {selectedTx.cardLast4}
+              </dd>
+            </div>
+            <div>
+              <dt>Attempts</dt>
+              <dd>{selectedTx.attempts} of 3</dd>
+            </div>
+            <div>
+              <dt>Time</dt>
+              <dd>{formatTimestamp(selectedTx.timestamp)}</dd>
+            </div>
+            {selectedTx.failureReason && (
+              <div>
+                <dt>Reason</dt>
+                <dd>{selectedTx.failureReason}</dd>
+              </div>
+            )}
+          </dl>
         </div>
+      )}
+
+      {transactions.length === 0 ? (
+        <p className="history-empty">
+          No transactions yet. Submit a payment to see it here.
+        </p>
       ) : (
         <ul className="history-list">
           {transactions.map((tx) => (
             <li key={tx.id}>
               <button
                 type="button"
-                className="history-item"
-                onClick={(event) =>
-                  onSelectTransaction(tx.id, event.currentTarget)
-                }
+                className={`history-item ${selectedId === tx.id ? 'is-selected' : ''}`}
+                onClick={() => handleSelect(tx.id)}
               >
-                <div className="history-item-top">
-                  <span className="history-amount">
-                    {formatCurrency(tx.amount, tx.currency)}
-                  </span>
+                <div className="history-row">
+                  <strong>{formatCurrency(tx.amount, tx.currency)}</strong>
                   <span className={`status-pill pill-${tx.status}`}>
-                    {STATUS_LABELS[tx.status]}
+                    {tx.status}
                   </span>
                 </div>
-
-                <div className="history-item-bottom">
-                  <span className="mono history-id" title={tx.id}>
-                    {shortenTransactionId(tx.id)}
-                  </span>
-                  <span className="history-time">
-                    {formatTimestamp(tx.timestamp)}
-                  </span>
+                <div className="history-row history-sub">
+                  <span className="mono">{tx.id.slice(0, 8)}...</span>
+                  <span>{formatTimestamp(tx.timestamp)}</span>
                 </div>
               </button>
             </li>

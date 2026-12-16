@@ -5,9 +5,8 @@ import type {
   PaymentStatus,
   Transaction,
 } from '../types/payment';
-import { getLast4Digits } from '../utils/cardUtils';
 
-export const MAX_PAYMENT_ATTEMPTS = 3;
+export const MAX_ATTEMPTS = 3;
 
 interface PaymentState {
   status: PaymentStatus;
@@ -17,79 +16,58 @@ interface PaymentState {
   failureReason: string | null;
   lastPayload: PaymentPayload | null;
   transactions: Transaction[];
-  selectedTransactionId: string | null;
 
   startAttempt: (payload: PaymentPayload) => void;
   markSuccess: () => void;
   markFailed: (reason: string) => void;
   markTimeout: (reason: string) => void;
   resetPayment: () => void;
-  selectTransaction: (id: string | null) => void;
-  clearHistory: () => void;
 }
 
 /**
- * Inserts a new transaction at the top or updates an existing one in place
- * so retries with the same transactionId never create duplicate history entries.
+ * Updates an existing transaction (same ID on retry) or inserts a new one at the top.
  */
 function upsertTransaction(
-  transactions: Transaction[],
-  updated: Transaction,
+  list: Transaction[],
+  entry: Transaction,
 ): Transaction[] {
-  const existingIndex = transactions.findIndex((tx) => tx.id === updated.id);
-  if (existingIndex === -1) {
-    return [updated, ...transactions];
-  }
-
-  return transactions.map((tx, index) =>
-    index === existingIndex ? updated : tx,
-  );
+  const exists = list.some((tx) => tx.id === entry.id);
+  if (!exists) return [entry, ...list];
+  return list.map((tx) => (tx.id === entry.id ? entry : tx));
 }
 
-/**
- * Updates a transaction's outcome fields by ID and saves to localStorage.
- */
-function updateTransactionOutcome(
-  transactions: Transaction[],
-  transactionId: string | null,
+function updateOutcome(
+  list: Transaction[],
+  id: string | null,
   status: Exclude<PaymentStatus, 'idle'>,
   failureReason?: string,
 ): Transaction[] {
-  if (!transactionId) {
-    return transactions;
-  }
+  if (!id) return list;
 
-  const next = transactions.map((tx) =>
-    tx.id === transactionId
-      ? {
-          ...tx,
-          status,
-          failureReason,
-          timestamp: new Date().toISOString(),
-        }
+  const updated = list.map((tx) =>
+    tx.id === id
+      ? { ...tx, status, failureReason, timestamp: new Date().toISOString() }
       : tx,
   );
-
-  saveTransactions(next);
-  return next;
+  saveTransactions(updated);
+  return updated;
 }
 
 export const usePaymentStore = create<PaymentState>((set) => ({
   status: 'idle',
   currentTransactionId: null,
   attemptCount: 0,
-  maxAttempts: MAX_PAYMENT_ATTEMPTS,
+  maxAttempts: MAX_ATTEMPTS,
   failureReason: null,
   lastPayload: null,
   transactions: loadTransactions(),
-  selectedTransactionId: null,
 
   startAttempt: (payload) =>
     set((state) => {
-      const nextTransaction: Transaction = {
+      const entry: Transaction = {
         id: payload.transactionId,
         cardholderName: payload.cardholderName,
-        cardLast4: getLast4Digits(payload.cardNumber),
+        cardLast4: payload.cardNumber.slice(-4),
         cardType: payload.cardType,
         amount: payload.amount,
         currency: payload.currency,
@@ -98,11 +76,8 @@ export const usePaymentStore = create<PaymentState>((set) => ({
         timestamp: new Date().toISOString(),
       };
 
-      const nextTransactions = upsertTransaction(
-        state.transactions,
-        nextTransaction,
-      );
-      saveTransactions(nextTransactions);
+      const transactions = upsertTransaction(state.transactions, entry);
+      saveTransactions(transactions);
 
       return {
         status: 'processing',
@@ -110,7 +85,7 @@ export const usePaymentStore = create<PaymentState>((set) => ({
         attemptCount: payload.attempt,
         failureReason: null,
         lastPayload: payload,
-        transactions: nextTransactions,
+        transactions,
       };
     }),
 
@@ -118,7 +93,7 @@ export const usePaymentStore = create<PaymentState>((set) => ({
     set((state) => ({
       status: 'success',
       failureReason: null,
-      transactions: updateTransactionOutcome(
+      transactions: updateOutcome(
         state.transactions,
         state.currentTransactionId,
         'success',
@@ -129,7 +104,7 @@ export const usePaymentStore = create<PaymentState>((set) => ({
     set((state) => ({
       status: 'failed',
       failureReason: reason,
-      transactions: updateTransactionOutcome(
+      transactions: updateOutcome(
         state.transactions,
         state.currentTransactionId,
         'failed',
@@ -141,7 +116,7 @@ export const usePaymentStore = create<PaymentState>((set) => ({
     set((state) => ({
       status: 'timeout',
       failureReason: reason,
-      transactions: updateTransactionOutcome(
+      transactions: updateOutcome(
         state.transactions,
         state.currentTransactionId,
         'timeout',
@@ -157,11 +132,4 @@ export const usePaymentStore = create<PaymentState>((set) => ({
       failureReason: null,
       lastPayload: null,
     }),
-
-  selectTransaction: (id) => set({ selectedTransactionId: id }),
-
-  clearHistory: () => {
-    saveTransactions([]);
-    set({ transactions: [], selectedTransactionId: null });
-  },
 }));

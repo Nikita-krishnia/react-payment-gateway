@@ -5,8 +5,7 @@ import type {
   PaymentFormErrors,
   PaymentFormValues,
 } from '../types/payment';
-import { getCardBrandLabel, getExpectedCvvLength } from '../utils/cardUtils';
-import { formatCurrency } from '../utils/formatters';
+import { getCardBrandLabel, getCvvLength } from '../utils/cardUtils';
 import { CardInput } from './CardInput';
 
 interface PaymentFormProps {
@@ -23,8 +22,7 @@ interface PaymentFormProps {
 }
 
 /**
- * Payment details form with real-time per-field validation,
- * auto-formatted card inputs, and currency selection.
+ * Payment form with real-time per-field validation and currency selection.
  */
 export function PaymentForm({
   values,
@@ -38,23 +36,15 @@ export function PaymentForm({
   onFieldBlur,
   onSubmit,
 }: PaymentFormProps) {
-  const cvvLength = getExpectedCvvLength(cardType);
-  const parsedAmount = Number(values.amount);
-  const hasDisplayAmount =
-    values.amount.trim() !== '' &&
-    Number.isFinite(parsedAmount) &&
-    parsedAmount > 0;
+  const cvvLength = getCvvLength(cardType);
 
-  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!isValid || isProcessing) {
-      return;
-    }
-    onSubmit();
+    if (isValid && !isProcessing) onSubmit();
   }
 
   return (
-    <form className="payment-form" onSubmit={handleFormSubmit} noValidate>
+    <form className="payment-form" onSubmit={handleSubmit} noValidate>
       <CardInput
         id="cardholderName"
         label="Cardholder Name"
@@ -118,38 +108,33 @@ export function PaymentForm({
       </div>
 
       <div className="form-row-amount">
-        <div className="form-field currency-field">
+        <div className="form-field">
           <label className="field-label" htmlFor="currency">
             Currency
           </label>
           <select
             id="currency"
-            name="currency"
             value={values.currency}
             disabled={isProcessing}
-            onChange={(event) =>
-              onCurrencyChange(event.target.value as Currency)
-            }
+            onChange={(e) => onCurrencyChange(e.target.value as Currency)}
             className="select-input"
           >
-            <option value="INR">INR (₹)</option>
-            <option value="USD">USD ($)</option>
+            <option value="INR">INR</option>
+            <option value="USD">USD</option>
           </select>
         </div>
 
-        <div className="amount-field">
-          <CardInput
-            id="amount"
-            label="Amount"
-            value={values.amount}
-            onChange={(value) => onFieldChange('amount', value)}
-            onBlur={() => onFieldBlur('amount')}
-            error={errors.amount}
-            placeholder="0.00"
-            inputMode="decimal"
-            disabled={isProcessing}
-          />
-        </div>
+        <CardInput
+          id="amount"
+          label="Amount"
+          value={values.amount}
+          onChange={(value) => onFieldChange('amount', value)}
+          onBlur={() => onFieldBlur('amount')}
+          error={errors.amount}
+          placeholder="1000"
+          inputMode="decimal"
+          disabled={isProcessing}
+        />
       </div>
 
       <button
@@ -157,9 +142,7 @@ export function PaymentForm({
         className="btn-primary submit-btn"
         disabled={!isValid || isProcessing}
       >
-        {hasDisplayAmount
-          ? `Pay ${formatCurrency(parsedAmount, values.currency)}`
-          : 'Pay Now'}
+        Pay Now
       </button>
     </form>
   );
