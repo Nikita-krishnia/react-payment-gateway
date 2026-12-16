@@ -21,9 +21,7 @@ interface PaymentFormProps {
   onSubmit: () => void;
 }
 
-/**
- * Payment form with real-time per-field validation and currency selection.
- */
+ //Payment form with real-time per-field validation and currency selection
 export function PaymentForm({
   values,
   cardType,

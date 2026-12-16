@@ -3,8 +3,8 @@ import type { Transaction } from '../types/payment';
 const HISTORY_STORAGE_KEY = 'dscribe_payment_history_v1';
 
 /**
- * Loads saved transactions from localStorage safely.
- * Any transaction interrupted mid-flight by a page refresh is marked as failed.
+ Loads saved transactions from localStorage safely
+ Any transaction interrupted mid-flight by a page refresh is marked as failed
  */
 export function loadTransactions(): Transaction[] {
   try {
@@ -35,9 +35,7 @@ export function loadTransactions(): Transaction[] {
   }
 }
 
-/**
- * Persists transaction history to localStorage safely.
- */
+//Persists transaction history to localStorage safely.
 export function saveTransactions(transactions: Transaction[]): void {
   try {
     window.localStorage.setItem(

@@ -12,9 +12,7 @@ interface CardPreviewProps {
   cardType: CardType;
 }
 
-/**
- * Live card preview showing card brand, formatted number, cardholder name, and expiry.
- */
+//Live card preview showing card brand, formatted number, cardholder name, and expiry.
 export function CardPreview({
   cardholderName,
   cardNumber,

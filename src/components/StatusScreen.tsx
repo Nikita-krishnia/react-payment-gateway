@@ -15,10 +15,9 @@ interface StatusScreenProps {
   onReset: () => void;
 }
 
-/**
- * Renders distinct screens for Processing, Success, Failed, and Timeout states.
- * Moves keyboard focus to the container whenever the state changes.
- */
+//Renders distinct screens for Processing, Success, Failed, and Timeout states.
+//Moves keyboard focus to the container whenever the state changes.
+
 export function StatusScreen({
   status,
   transactionId,

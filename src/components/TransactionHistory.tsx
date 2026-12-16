@@ -7,9 +7,9 @@ interface TransactionHistoryProps {
   transactions: Transaction[];
 }
 
-/**
- * Displays persisted transaction history and an inline details panel on click.
- */
+
+ //Displays persisted transaction history and an inline details panel on click
+
 export function TransactionHistory({ transactions }: TransactionHistoryProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const detailRef = useRef<HTMLDivElement | null>(null);

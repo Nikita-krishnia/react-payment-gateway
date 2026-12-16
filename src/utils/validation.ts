@@ -6,9 +6,7 @@ import {
   onlyDigits,
 } from './cardUtils';
 
-/**
- * Validates a single field and returns an error message or undefined if valid.
- */
+//Validates a single field and returns an error message or undefined if valid
 export function validateField(
   field: keyof PaymentFormValues,
   values: PaymentFormValues,
@@ -78,7 +76,7 @@ const VALIDATED_FIELDS: Array<keyof PaymentFormValues> = [
   'amount',
 ];
 
-/** Returns true when every required payment field has no error. */
+//Returns true when every required payment field has no error
 export function isFormValid(values: PaymentFormValues): boolean {
   return VALIDATED_FIELDS.every((field) => !validateField(field, values));
 }

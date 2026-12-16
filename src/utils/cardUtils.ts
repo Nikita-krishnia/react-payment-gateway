@@ -1,11 +1,11 @@
 import type { CardType } from '../types/payment';
 
-/** Removes all non-digit characters. */
+//Removes all non-digit characters
 export function onlyDigits(value: string): string {
   return value.replace(/\D/g, '');
 }
 
-/** Detects Visa, Mastercard, or Amex from the first digits. */
+//Detects Visa, Mastercard, or Amex from the first digits
 export function detectCardType(cardNumber: string): CardType {
   const digits = onlyDigits(cardNumber);
 
@@ -25,14 +25,14 @@ export function getCvvLength(cardType: CardType): number {
   return cardType === 'amex' ? 4 : 3;
 }
 
-/** Formats digits with spaces every 4 digits (e.g. "4242 4242 4242 4242"). */
+//Formats digits with spaces every 4 digits (e.g. "4242 4242 4242 4242")
 export function formatCardNumber(value: string): string {
   const digits = onlyDigits(value);
   const maxLength = getCardLength(detectCardType(digits));
   return digits.slice(0, maxLength).replace(/(\d{4})(?=\d)/g, '$1 ');
 }
 
-/** Auto-formats expiry as MM/YY while typing. */
+// Auto-formats expiry as MM/YY while typing
 export function formatExpiry(value: string): string {
   const digits = onlyDigits(value).slice(0, 4);
   if (digits.length <= 2) return digits;

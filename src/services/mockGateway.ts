@@ -9,29 +9,25 @@ const FAILURE_REASONS = [
   'Transaction exceeded daily card limit.',
 ] as const;
 
-/**
- * Picks a human-readable failure reason from the list.
- */
+
+//Picks a random failure reason from the list
 function pickFailureReason(): string {
   const index = Math.floor(Math.random() * FAILURE_REASONS.length);
   return FAILURE_REASONS[index];
 }
 
-/**
- * Creates a standard AbortError so callers can distinguish timeouts from network failures.
- */
+//Creates a standard AbortError so callers can distinguish timeouts from network failures.
 function createAbortError(): DOMException {
   return new DOMException('The payment request was aborted.', 'AbortError');
 }
 
-/**
- * Simulates a payment gateway API call.
- *
- * Outcomes (randomised on each call):
- * - ~60%: Success after ~2 seconds
- * - ~25%: Failed with a reason string after ~2 seconds
- * - ~15%: Delayed response after 8 seconds (triggers frontend 6s AbortController timeout)
+/*Simulates a payment gateway API call.
+ Outcomes (randomised on each call):
+ - ~60%: Success after ~2 seconds
+ - ~25%: Failed with a reason string after ~2 seconds
+- ~15%: Delayed response after 8 seconds (triggers frontend 6s AbortController timeout)
  */
+
 export function processPayment(
   payload: PaymentPayload,
   signal: AbortSignal,

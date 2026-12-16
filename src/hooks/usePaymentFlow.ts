@@ -6,9 +6,8 @@ import { detectCardType, onlyDigits } from '../utils/cardUtils';
 
 const TIMEOUT_MS = 6000;
 
-/**
- * Handles payment submission, 6-second AbortController timeouts, and idempotent retries.
- */
+ //Handles payment submission, 6-second AbortController timeouts, and idempotent retries.
+
 export function usePaymentFlow() {
   const {
     status,

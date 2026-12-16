@@ -17,10 +17,8 @@ interface CardInputProps {
   inputRef?: RefObject<HTMLInputElement | null>;
 }
 
-/**
- * Reusable accessible form input with visible label, optional right-side badge,
- * and an error message linked via aria-describedby.
- */
+//Reusable accessible form input with visible label, optional right-side badge,and an error message linked via aria-describedby
+
 export function CardInput({
   id,
   label,

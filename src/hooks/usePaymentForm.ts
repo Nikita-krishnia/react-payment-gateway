@@ -22,9 +22,7 @@ const INITIAL_VALUES: PaymentFormValues = {
   currency: 'INR',
 };
 
-/**
- * Holds form field values in local state and validates each field as the user types or blurs.
- */
+//Holds form field values in local state and validates each field as the user types or blurs
 export function usePaymentForm() {
   const [values, setValues] = useState<PaymentFormValues>(INITIAL_VALUES);
   const [touched, setTouched] = useState<TouchedFields>({});

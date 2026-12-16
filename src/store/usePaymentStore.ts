@@ -24,9 +24,9 @@ interface PaymentState {
   resetPayment: () => void;
 }
 
-/**
- * Updates an existing transaction (same ID on retry) or inserts a new one at the top.
- */
+
+//Updates an existing transaction (same ID on retry) or inserts a new one at the top
+
 function upsertTransaction(
   list: Transaction[],
   entry: Transaction,

@@ -1,16 +1,10 @@
-/**
- * Supported card brands detected from the card number prefix.
- */
+//Supported card brands detected from the card number prefix
 export type CardType = 'visa' | 'mastercard' | 'amex' | 'unknown';
 
-/**
- * Supported payment currencies.
- */
+//Supported payment currencies
 export type Currency = 'INR' | 'USD';
 
-/**
- * Full lifecycle states for a payment attempt.
- */
+//Full lifecycle states for a payment attempt
 export type PaymentStatus =
   | 'idle'
   | 'processing'
@@ -18,9 +12,7 @@ export type PaymentStatus =
   | 'failed'
   | 'timeout';
 
-/**
- * Raw form field values held in local component/form state.
- */
+//form field values held in local component/form state
 export interface PaymentFormValues {
   cardholderName: string;
   cardNumber: string;
@@ -30,14 +22,12 @@ export interface PaymentFormValues {
   currency: Currency;
 }
 
-/**
- * Field-level validation error messages. Undefined means no error.
- */
+// Field-level validation error messages. Undefined means no error
 export type PaymentFormErrors = Partial<Record<keyof PaymentFormValues, string>>;
 
 /**
- * Tracks whether the user has interacted with each field
- * so errors appear per field as they type or blur (not all at once).
+ Tracks whether the user has interacted with each field
+ so errors appear per field as they type or blur (not all at once).
  */
 export type TouchedFields = Partial<Record<keyof PaymentFormValues, boolean>>;
 
@@ -48,7 +38,7 @@ export type TouchedFields = Partial<Record<keyof PaymentFormValues, boolean>>;
 export interface PaymentPayload {
   transactionId: string;
   cardholderName: string;
-  /** Last 4 digits only — avoids storing or transmitting full PAN unnecessarily in logs/history */
+  // Last 4 digits only — avoids storing or transmitting full PAN unnecessarily in logs/history 
   cardNumber: string;
   cardType: CardType;
   expiry: string;
@@ -58,24 +48,20 @@ export interface PaymentPayload {
   attempt: number;
 }
 
-/**
- * Structured API response returned by the mock gateway.
- */
+//Structured API response returned by the mock gateway
 export type GatewayResponse =
   | {
-      ok: true;
-      transactionId: string;
-      message: string;
-    }
+    ok: true;
+    transactionId: string;
+    message: string;
+  }
   | {
-      ok: false;
-      transactionId: string;
-      reason: string;
-    };
+    ok: false;
+    transactionId: string;
+    reason: string;
+  };
 
-/**
- * Stored transaction record displayed in Transaction History.
- */
+//Stored transaction record displayed in Transaction History
 export interface Transaction {
   id: string;
   cardholderName: string;
