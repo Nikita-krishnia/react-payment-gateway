@@ -57,7 +57,7 @@ export function StatusScreen({
       <section
         ref={containerRef}
         tabIndex={-1}
-        className="status-screen"
+        className="status-screen status-success"
         aria-live="polite"
       >
         <h2>Payment Successful</h2>
@@ -94,7 +94,7 @@ export function StatusScreen({
     <section
       ref={containerRef}
       tabIndex={-1}
-      className="status-screen"
+      className={`status-screen status-${status}`}
       aria-live="polite"
     >
       <h2>{status === 'timeout' ? 'Payment Timed Out' : 'Payment Failed'}</h2>

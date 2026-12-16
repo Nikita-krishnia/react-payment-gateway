@@ -102,7 +102,9 @@ export function TransactionHistory({ transactions }: TransactionHistoryProps) {
               >
                 <div className="history-row">
                   <strong>{formatCurrency(tx.amount, tx.currency)}</strong>
-                  <span className="status-tag">{tx.status}</span>
+                  <span className={`status-tag status-${tx.status}`}>
+                    {tx.status}
+                  </span>
                 </div>
                 <div className="history-row history-sub">
                   <span className="mono">{tx.id.slice(0, 8)}...</span>
