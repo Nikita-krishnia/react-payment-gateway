@@ -97,14 +97,12 @@ export function TransactionHistory({ transactions }: TransactionHistoryProps) {
             <li key={tx.id}>
               <button
                 type="button"
-                className={`history-item ${selectedId === tx.id ? 'is-selected' : ''}`}
+                className="history-item"
                 onClick={() => handleSelect(tx.id)}
               >
                 <div className="history-row">
                   <strong>{formatCurrency(tx.amount, tx.currency)}</strong>
-                  <span className={`status-pill pill-${tx.status}`}>
-                    {tx.status}
-                  </span>
+                  <span className="status-tag">{tx.status}</span>
                 </div>
                 <div className="history-row history-sub">
                   <span className="mono">{tx.id.slice(0, 8)}...</span>

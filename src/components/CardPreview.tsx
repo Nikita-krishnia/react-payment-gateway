@@ -26,12 +26,9 @@ export function CardPreview({
   const displayNumber = padded.replace(/(.{4})(?=.)/g, '$1 ');
 
   return (
-    <section
-      className={`card-preview card-theme-${cardType}`}
-      aria-label="Live card preview"
-    >
+    <section className="card-preview" aria-label="Live card preview">
       <div className="card-preview-top">
-        <span className="card-chip" aria-hidden="true" />
+        <span className="card-label">Card Preview</span>
         <span className="brand-badge">{getCardBrandLabel(cardType)}</span>
       </div>
 

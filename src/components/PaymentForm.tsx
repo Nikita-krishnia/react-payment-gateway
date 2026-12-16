@@ -70,9 +70,7 @@ export function PaymentForm({
         autoComplete="cc-number"
         disabled={isProcessing}
         badge={
-          <span className={`card-type-pill brand-${cardType}`}>
-            {getCardBrandLabel(cardType)}
-          </span>
+          <span className="card-type-pill">{getCardBrandLabel(cardType)}</span>
         }
       />
 

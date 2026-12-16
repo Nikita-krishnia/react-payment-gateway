@@ -48,3 +48,4 @@ export function saveTransactions(transactions: Transaction[]): void {
     // Ignore quota/storage errors so the payment UI keeps working
   }
 }
+

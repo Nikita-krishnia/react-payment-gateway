@@ -41,7 +41,7 @@ export function StatusScreen({
       <section
         ref={containerRef}
         tabIndex={-1}
-        className="status-screen status-processing"
+        className="status-screen"
         aria-live="polite"
       >
         <div className="spinner" aria-hidden="true" />
@@ -57,7 +57,7 @@ export function StatusScreen({
       <section
         ref={containerRef}
         tabIndex={-1}
-        className="status-screen status-success"
+        className="status-screen"
         aria-live="polite"
       >
         <h2>Payment Successful</h2>
@@ -94,7 +94,7 @@ export function StatusScreen({
     <section
       ref={containerRef}
       tabIndex={-1}
-      className={`status-screen status-${status}`}
+      className="status-screen"
       aria-live="polite"
     >
       <h2>{status === 'timeout' ? 'Payment Timed Out' : 'Payment Failed'}</h2>
@@ -103,7 +103,7 @@ export function StatusScreen({
       <p className="tx-id">Transaction ID: {transactionId}</p>
 
       {attemptsExhausted && (
-        <p className="final-failure" role="alert">
+        <p className="field-error" role="alert">
           Maximum retry attempts reached ({maxAttempts} of {maxAttempts}). Please
           start a new payment.
         </p>
