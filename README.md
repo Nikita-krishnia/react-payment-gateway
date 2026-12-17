@@ -1,6 +1,6 @@
 # React Payment Gateway UI
 
-A clean, minimal Payment Gateway UI built with React, TypeScript, and Zustand (no third-party payment SDKs).
+A clean, minimal Payment Gateway UI built with React, TypeScript, and Zustand without using any third-party payment SDKs.
 
 ## Setup & Run
 
@@ -23,7 +23,7 @@ npm run build
 - **Payment Lifecycle & Mock Gateway**: `src/services/mockGateway.ts` returns ~60% Success (2s), ~25% Failed with reason (2s), or ~15% slow response (8s). Frontend aborts at **6 seconds** via `AbortController`.
 - **Idempotent Retries (Max 3)**: Generates a `crypto.randomUUID()` before attempt 1 and reuses it on retries so history never duplicates. Disables retry after 3 failed attempts.
 - **Persistent Transaction History**: Saves transactions in `localStorage` (storing only last 4 card digits) and shows full details when you click any item.
-- **Accessibility**: Visible `<label>` elements, `aria-describedby` error links, focus management on state transitions, and responsive layout (`375px` mobile and `1280px` desktop).
+- **Accessibility**: Visible `<label>` elements, `aria-describedby` error links, focus management on state transitions, and responsive layout.
 
 ## Folder Structure
 
